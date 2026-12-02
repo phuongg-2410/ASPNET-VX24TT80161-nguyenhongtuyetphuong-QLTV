@@ -1,0 +1,36 @@
+@model List<NhaXuatBan>
+@{
+    ViewData["Title"] = "Nhà xuất bản";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0"><i class="fa-solid fa-building"></i> Nhà xuất bản</h3>
+    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm nhà xuất bản</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input type="search" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control" placeholder="Tìm nhà xuất bản..." /></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary"><i class="fa-solid fa-magnifying-glass"></i></button></div>
+</form>
+<div class="card shadow-sm">
+    <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light"><tr><th style="width:80px">Mã</th><th>Tên NXB</th><th>Địa chỉ</th><th>Điện thoại</th><th>Email</th><th class="text-center">Số sách</th><th style="width:160px"></th></tr></thead>
+        <tbody>
+            @foreach (var n in Model)
+            {
+                <tr>
+                    <td>@n.MaNXB</td>
+                    <td class="fw-semibold">@n.TenNXB</td>
+                    <td>@n.DiaChi</td>
+                    <td>@n.SoDienThoai</td>
+                    <td>@n.Email</td>
+                    <td class="text-center">@n.Sachs.Count</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@n.MaNXB" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i> Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@n.MaNXB" method="post" class="d-inline" data-confirm="Xóa nhà xuất bản &quot;@n.TenNXB&quot;?">
+                            <button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

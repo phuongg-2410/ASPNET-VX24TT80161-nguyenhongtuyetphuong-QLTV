@@ -1,0 +1,29 @@
+@model IPhanTrang
+@{
+    if (Model.TotalPages <= 1) { return; }
+    string Link(int p)
+    {
+        var dict = Context.Request.Query.ToDictionary(k => k.Key, v => v.Value.ToString());
+        dict["page"] = p.ToString();
+        return Context.Request.Path + "?" + string.Join("&", dict.Select(kv => kv.Key + "=" + Uri.EscapeDataString(kv.Value)));
+    }
+    int start = Math.Max(1, Model.PageIndex - 2);
+    int end = Math.Min(Model.TotalPages, Model.PageIndex + 2);
+}
+<nav class="d-flex justify-content-between align-items-center mt-3">
+    <small class="text-muted">Tổng số: @Model.TotalCount bản ghi</small>
+    <ul class="pagination pagination-sm mb-0">
+        <li class="page-item @(Model.PageIndex <= 1 ? "disabled" : "")">
+            <a class="page-link" href="@Link(Model.PageIndex - 1)">&laquo;</a>
+        </li>
+        @for (int i = start; i <= end; i++)
+        {
+            <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                <a class="page-link" href="@Link(i)">@i</a>
+            </li>
+        }
+        <li class="page-item @(Model.PageIndex >= Model.TotalPages ? "disabled" : "")">
+            <a class="page-link" href="@Link(Model.PageIndex + 1)">&raquo;</a>
+        </li>
+    </ul>
+</nav>

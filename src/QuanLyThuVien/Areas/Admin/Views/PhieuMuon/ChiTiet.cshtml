@@ -1,0 +1,112 @@
+@model PhieuMuon
+@{
+    ViewData["Title"] = "Phiếu mượn #" + Model.MaPhieuMuon;
+    var phatDuKien = (Dictionary<int, decimal>)ViewBag.PhatDuKien;
+    int conLai = (Model.HanTra.Date - DateTime.Today).Days;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h3 class="mb-0"><i class="fa-solid fa-file-lines"></i> Phiếu mượn #@Model.MaPhieuMuon
+        <span class="badge fs-6 @TrangThaiPhieu.MauBadge(Model.TrangThai)">@TrangThaiPhieu.HienThi(Model.TrangThai)</span>
+    </h3>
+    <div class="d-flex gap-2">
+        @if (Model.TrangThai == TrangThaiPhieu.DangMuon)
+        {
+            <form asp-action="GiaHan" asp-route-id="@Model.MaPhieuMuon" method="post" data-confirm="Gia hạn phiếu thêm 7 ngày?">
+                <button class="btn btn-outline-primary"><i class="fa-solid fa-calendar-plus"></i> Gia hạn</button>
+            </form>
+        }
+        <a asp-action="In" asp-route-id="@Model.MaPhieuMuon" target="_blank" class="btn btn-outline-secondary"><i class="fa-solid fa-print"></i> In phiếu</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Danh sách</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">Độc giả</div>
+            <div class="card-body">
+                <div class="fs-5 fw-semibold"><a asp-controller="DocGia" asp-action="ChiTiet" asp-route-id="@Model.MaDocGia">@Model.DocGia?.HoTen</a></div>
+                <div>Mã thẻ: <span class="font-monospace">@Model.DocGia?.MaThe</span></div>
+                <div>Điện thoại: @Model.DocGia?.SoDienThoai</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">Thông tin phiếu</div>
+            <div class="card-body">
+                <div>Ngày mượn: @Model.NgayMuon.ToString("dd/MM/yyyy HH:mm")</div>
+                <div>Hạn trả: <strong class="@(conLai < 0 && Model.TrangThai != TrangThaiPhieu.DaTra ? "text-danger" : "")">@Model.HanTra.ToString("dd/MM/yyyy")</strong>
+                    @if (conLai < 0 && Model.TrangThai != TrangThaiPhieu.DaTra)
+                    {
+                        <span class="text-danger">(quá hạn @(-conLai) ngày)</span>
+                    }
+                </div>
+                <div>Số lần gia hạn: @Model.SoLanGiaHan</div>
+                <div>Người lập: @(Model.NguoiLap?.HoTen ?? Model.NguoiLap?.Email)</div>
+                <div>Ghi chú: @Model.GhiChu</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header fw-bold">Danh sách sách mượn</div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Sách</th><th class="text-center">SL</th><th>Ngày trả</th><th>Tình trạng</th><th class="text-end">Tiền phạt</th><th style="width:420px">Ghi nhận trả</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.ChiTiets)
+                {
+                    <tr>
+                        <td>@c.Sach?.TenSach</td>
+                        <td class="text-center">@c.SoLuong</td>
+                        <td>@(c.NgayTra?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                        <td>@c.TinhTrangTra</td>
+                        <td class="text-end">
+                            @if (c.NgayTra != null)
+                            {
+                                @c.TienPhat.ToString("N0")<text> đ</text>
+                            }
+                            else if (phatDuKien[c.MaSach] > 0)
+                            {
+                                <span class="text-danger small">Dự kiến @phatDuKien[c.MaSach].ToString("N0") đ</span>
+                            }
+                        </td>
+                        <td>
+                            @if (c.NgayTra == null)
+                            {
+                                <form asp-action="TraSach" method="post" class="row g-1" data-confirm="Xác nhận độc giả trả sách này?">
+                                    <input type="hidden" name="maPhieu" value="@Model.MaPhieuMuon" />
+                                    <input type="hidden" name="maSach" value="@c.MaSach" />
+                                    <div class="col-5">
+                                        <select name="tinhTrang" class="form-select form-select-sm">
+                                            @foreach (var t in TinhTrangSach.TatCa)
+                                            {
+                                                <option value="@t">@t</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-4">
+                                        <input type="number" name="boiThuong" value="0" min="0" step="1000" class="form-control form-control-sm" title="Tiền bồi thường (nếu hư hỏng/mất)" />
+                                    </div>
+                                    <div class="col-3 d-grid">
+                                        <button class="btn btn-sm btn-success">Trả</button>
+                                    </div>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success"><i class="fa-solid fa-check"></i> Đã trả</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold"><td colspan="4" class="text-end">Tổng tiền phạt đã ghi nhận</td><td class="text-end">@Model.TongTienPhat.ToString("N0") đ</td><td></td></tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+<p class="small text-muted mt-2">Ô số tiền là tiền bồi thường nhập thêm khi sách hư hỏng hoặc mất; tiền phạt quá hạn được hệ thống tự tính (5.000 đồng/cuốn/ngày).</p>

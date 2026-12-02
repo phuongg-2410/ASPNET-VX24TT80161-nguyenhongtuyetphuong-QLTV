@@ -1,0 +1,59 @@
+@model DocGia
+@{
+    ViewData["Title"] = "Sửa độc giả";
+}
+<h3 class="mb-3"><i class="fa-solid fa-pen"></i> Sửa thông tin độc giả <span class="font-monospace text-muted fs-5">@Model.MaThe</span></h3>
+<div class="card shadow-sm col-lg-9">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.MaDocGia" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+            <input type="hidden" asp-for="MaDocGia" />
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="HoTen" class="form-label"></label>
+                    <input asp-for="HoTen" class="form-control" />
+                    <span asp-validation-for="HoTen" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email</label>
+                    <input class="form-control" value="@Model.User?.Email" disabled />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="NgaySinh" class="form-label"></label>
+                    <input asp-for="NgaySinh" class="form-control" />
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="GioiTinh" class="form-label"></label>
+                    <select asp-for="GioiTinh" class="form-select">
+                        <option value="">-- Chọn --</option>
+                        <option>Nam</option>
+                        <option>Nữ</option>
+                        <option>Khác</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="SoDienThoai" class="form-label"></label>
+                    <input asp-for="SoDienThoai" class="form-control" />
+                </div>
+                <div class="col-12 mb-3">
+                    <label asp-for="DiaChi" class="form-label"></label>
+                    <input asp-for="DiaChi" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NgayCapThe" class="form-label"></label>
+                    <input asp-for="NgayCapThe" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NgayHetHan" class="form-label"></label>
+                    <input asp-for="NgayHetHan" class="form-control" />
+                    <span asp-validation-for="NgayHetHan" class="text-danger small"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
+            <a asp-action="ChiTiet" asp-route-id="@Model.MaDocGia" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

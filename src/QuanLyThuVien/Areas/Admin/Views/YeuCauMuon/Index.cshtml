@@ -1,0 +1,81 @@
+@model List<YeuCauMuon>
+@{
+    ViewData["Title"] = "Yêu cầu mượn";
+    string tt = ViewBag.TrangThai;
+    var soLuong = (Dictionary<string, int>)ViewBag.SoLuong;
+}
+<h3 class="mb-3"><i class="fa-solid fa-inbox"></i> Yêu cầu mượn trực tuyến</h3>
+<ul class="nav nav-tabs mb-3">
+    @foreach (var s in TrangThaiYeuCau.TatCa)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(s == tt ? "active" : "")" asp-action="Index" asp-route-trangThai="@s">
+                @TrangThaiYeuCau.HienThi(s)
+                <span class="badge rounded-pill @TrangThaiYeuCau.MauBadge(s)">@(soLuong.TryGetValue(s, out var n) ? n : 0)</span>
+            </a>
+        </li>
+    }
+</ul>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light"><tr><th>#</th><th>Độc giả</th><th>Sách</th><th>Ngày gửi</th><th>Hẹn lấy</th><th>Ghi chú</th><th style="width:280px"></th></tr></thead>
+            <tbody>
+                @foreach (var y in Model)
+                {
+                    <tr>
+                        <td>@y.MaYeuCau</td>
+                        <td><a asp-controller="DocGia" asp-action="ChiTiet" asp-route-id="@y.MaDocGia">@y.DocGia?.HoTen</a><div class="small text-muted font-monospace">@y.DocGia?.MaThe</div></td>
+                        <td>@y.Sach?.TenSach <div class="small text-muted">Còn @y.Sach?.SoLuongCon cuốn</div></td>
+                        <td>@y.NgayYeuCau.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="@(y.NgayHenLay < DateTime.Today ? "text-danger" : "")">@y.NgayHenLay.ToString("dd/MM/yyyy")</td>
+                        <td class="small">@y.LyDoTuChoi</td>
+                        <td class="text-end">
+                            @if (y.TrangThai == TrangThaiYeuCau.ChoDuyet)
+                            {
+                                <form asp-action="Duyet" asp-route-id="@y.MaYeuCau" method="post" class="d-inline">
+                                    <button class="btn btn-sm btn-success"><i class="fa-solid fa-check"></i> Duyệt</button>
+                                </form>
+                            }
+                            @if (y.TrangThai == TrangThaiYeuCau.ChoDuyet || y.TrangThai == TrangThaiYeuCau.DaDuyet)
+                            {
+                                <form asp-action="LapPhieu" asp-route-id="@y.MaYeuCau" method="post" class="d-inline" data-confirm="Độc giả đã đến nhận sách? Lập phiếu mượn ngay.">
+                                    <button class="btn btn-sm btn-primary"><i class="fa-solid fa-file-circle-plus"></i> Lập phiếu</button>
+                                </form>
+                                <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalTuChoi" data-id="@y.MaYeuCau">Từ chối</button>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Không có yêu cầu nào.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="modalTuChoi" tabindex="-1">
+    <div class="modal-dialog">
+        <form asp-action="TuChoi" method="post" class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Từ chối yêu cầu mượn</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" name="id" id="tuChoiId" />
+                <label class="form-label">Lý do từ chối</label>
+                <textarea name="lyDo" class="form-control" rows="3" placeholder="VD: Thẻ độc giả hết hạn, sách đang bảo trì..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="submit" class="btn btn-danger">Xác nhận từ chối</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        document.getElementById('modalTuChoi').addEventListener('show.bs.modal', function (e) {
+            document.getElementById('tuChoiId').value = e.relatedTarget.getAttribute('data-id');
+        });
+    </script>
+}

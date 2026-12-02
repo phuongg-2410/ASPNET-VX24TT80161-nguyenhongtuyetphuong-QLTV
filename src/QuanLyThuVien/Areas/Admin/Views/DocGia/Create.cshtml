@@ -1,0 +1,44 @@
+@model DangKyViewModel
+@{
+    ViewData["Title"] = "Thêm độc giả";
+}
+<h3 class="mb-3"><i class="fa-solid fa-user-plus"></i> Thêm độc giả mới</h3>
+<div class="card shadow-sm col-lg-8">
+    <div class="card-body">
+        <p class="text-muted small">Hệ thống sẽ tạo tài khoản đăng nhập, gán vai trò Độc giả và cấp mã thẻ tự động (thời hạn 12 tháng).</p>
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+            <div class="mb-3">
+                <label asp-for="HoTen" class="form-label"></label>
+                <input asp-for="HoTen" class="form-control" />
+                <span asp-validation-for="HoTen" class="text-danger small"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label asp-for="SoDienThoai" class="form-label"></label>
+                    <input asp-for="SoDienThoai" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="MatKhau" class="form-label">Mật khẩu ban đầu</label>
+                    <input asp-for="MatKhau" class="form-control" />
+                    <span asp-validation-for="MatKhau" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="XacNhanMatKhau" class="form-label"></label>
+                    <input asp-for="XacNhanMatKhau" class="form-control" />
+                    <span asp-validation-for="XacNhanMatKhau" class="text-danger small"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Tạo độc giả</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

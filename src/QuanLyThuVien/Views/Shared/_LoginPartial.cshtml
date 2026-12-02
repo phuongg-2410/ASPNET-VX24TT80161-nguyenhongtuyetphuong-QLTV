@@ -1,0 +1,25 @@
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="dropdown">
+        <a class="btn btn-sm btn-outline-light dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            <i class="fa-solid fa-circle-user"></i> @User.Identity.Name
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" asp-area="" asp-controller="TaiKhoan" asp-action="ThongTin"><i class="fa-solid fa-id-card"></i> Thông tin cá nhân</a></li>
+            <li><a class="dropdown-item" asp-area="" asp-controller="TaiKhoan" asp-action="DoiMatKhau"><i class="fa-solid fa-key"></i> Đổi mật khẩu</a></li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+                <form asp-area="" asp-controller="TaiKhoan" asp-action="DangXuat" method="post">
+                    <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+}
+else
+{
+    <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-light" asp-area="" asp-controller="TaiKhoan" asp-action="DangNhap">Đăng nhập</a>
+        <a class="btn btn-sm btn-warning" asp-area="" asp-controller="TaiKhoan" asp-action="DangKy">Đăng ký</a>
+    </div>
+}

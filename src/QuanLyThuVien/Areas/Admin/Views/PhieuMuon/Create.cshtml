@@ -1,0 +1,112 @@
+@model LapPhieuMuonViewModel
+@{
+    ViewData["Title"] = "Lập phiếu mượn";
+    var sachs = (List<Sach>)ViewBag.Sachs;
+    string? docGiaChon = ViewBag.DocGiaChon;
+}
+<h3 class="mb-3"><i class="fa-solid fa-file-circle-plus"></i> Lập phiếu mượn</h3>
+<form asp-action="Create" method="post" id="formPhieu">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold">1. Chọn độc giả</div>
+                <div class="card-body">
+                    <input type="hidden" asp-for="MaDocGia" />
+                    <input type="search" id="timDocGia" class="form-control" placeholder="Nhập họ tên, mã thẻ hoặc số điện thoại (≥ 2 ký tự)" autocomplete="off" />
+                    <div id="ketQuaDocGia" class="list-group mt-1"></div>
+                    <div id="docGiaDaChon" class="alert alert-primary mt-3 @(string.IsNullOrEmpty(docGiaChon) ? "d-none" : "")">
+                        <i class="fa-solid fa-user-check"></i> <span>@docGiaChon</span>
+                    </div>
+                    <div class="mt-3">
+                        <label asp-for="GhiChu" class="form-label"></label>
+                        <textarea asp-for="GhiChu" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+                    2. Chọn sách
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="themDong"><i class="fa-solid fa-plus"></i> Thêm sách</button>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Sách (còn)</th><th style="width:110px">Số lượng</th><th style="width:50px"></th></tr></thead>
+                        <tbody id="dsSach"></tbody>
+                    </table>
+                    <p class="small text-muted mt-2 mb-0">Mỗi độc giả mượn tối đa 5 cuốn; hạn trả 14 ngày kể từ hôm nay.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lập phiếu</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </div>
+</form>
+
+<template id="mauDong">
+    <tr>
+        <td>
+            <select name="MaSach" class="form-select form-select-sm" required>
+                <option value="">-- Chọn sách --</option>
+                @foreach (var s in sachs)
+                {
+                    <option value="@s.MaSach">@s.TenSach (@s.SoLuongCon)</option>
+                }
+            </select>
+        </td>
+        <td><input type="number" name="SoLuong" value="1" min="1" max="5" class="form-control form-control-sm" required /></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger xoaDong"><i class="fa-solid fa-xmark"></i></button></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script>
+        const dsSach = document.getElementById('dsSach');
+        function themDong() {
+            dsSach.appendChild(document.getElementById('mauDong').content.cloneNode(true));
+        }
+        document.getElementById('themDong').addEventListener('click', themDong);
+        dsSach.addEventListener('click', e => {
+            if (e.target.closest('.xoaDong') && dsSach.rows.length > 1) e.target.closest('tr').remove();
+        });
+        themDong();
+
+        // Tìm độc giả bằng AJAX
+        let hen;
+        $('#timDocGia').on('input', function () {
+            clearTimeout(hen);
+            const q = this.value.trim();
+            hen = setTimeout(() => {
+                if (q.length < 2) { $('#ketQuaDocGia').empty(); return; }
+                $.getJSON('@Url.Action("TimDocGia")', { q: q }, function (ds) {
+                    const box = $('#ketQuaDocGia').empty();
+                    if (!ds.length) box.append('<div class="list-group-item text-muted small">Không tìm thấy độc giả</div>');
+                    ds.forEach(d => {
+                        const canhBao = !d.theConHan ? ' <span class="badge bg-danger">Thẻ hết hạn/bị khóa</span>' : '';
+                        $('<button type="button" class="list-group-item list-group-item-action"></button>')
+                            .html(`<strong>${$('<i>').text(d.hoTen).html()}</strong> – ${d.maThe}
+                                   <small class="text-muted">(đang mượn ${d.dangMuon} cuốn)</small>${canhBao}`)
+                            .on('click', () => {
+                                $('#MaDocGia').val(d.maDocGia);
+                                $('#docGiaDaChon').removeClass('d-none').find('span').text(`${d.hoTen} – ${d.maThe}`);
+                                box.empty();
+                                $('#timDocGia').val('');
+                            })
+                            .appendTo(box);
+                    });
+                });
+            }, 300);
+        });
+
+        document.getElementById('formPhieu').addEventListener('submit', e => {
+            if (!$('#MaDocGia').val() || $('#MaDocGia').val() === '0') {
+                e.preventDefault();
+                alert('Vui lòng chọn độc giả.');
+            }
+        });
+    </script>
+}

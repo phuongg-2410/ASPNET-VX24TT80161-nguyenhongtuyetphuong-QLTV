@@ -1,0 +1,61 @@
+/* ===== Hệ thống Quản lý thư viện – giao diện chung ===== */
+:root {
+    --mau-chinh: #2f5597;
+    --mau-phu: #1f3864;
+    --bs-body-font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+body { background: #f4f6fa; font-size: .95rem; }
+h1, h2, h3, h4, h5, h6 { color: #1f3864; }
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
+.btn, .nav-link, .list-group-item, .dropdown-item, .page-link, .navbar-brand { text-decoration: none !important; }
+.btn { text-shadow: none !important; }
+
+/* Thanh điều hướng */
+.bg-thuvien { background: linear-gradient(90deg, var(--mau-phu), var(--mau-chinh)) !important; }
+.navbar .nav-link { color: rgba(255,255,255,.85) !important; }
+.navbar .nav-link:hover, .navbar .nav-link.active { color: #fff !important; }
+.navbar .form-control { min-width: 200px; }
+
+/* Banner trang chủ */
+.hero { background: linear-gradient(120deg, rgba(31,56,100,.96), rgba(47,85,151,.88)), url('/images/hero.svg') center/cover; }
+.hero h1 { color: #fff; }
+
+/* Thẻ sách */
+.the-sach { border: 0; transition: transform .15s ease, box-shadow .15s ease; overflow: hidden; }
+.the-sach:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.12) !important; }
+.anh-bia { width: 100%; height: 230px; object-fit: cover; background: #e9ecef; }
+.anh-bia-lon { max-height: 380px; width: 100%; object-fit: contain; }
+.anh-nho { width: 40px; height: 56px; object-fit: cover; }
+.ten-sach { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; font-size: .95rem; line-height: 1.3; }
+.ten-sach a { color: #212529; }
+.the-sach small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Thẻ độc giả */
+.the-doc-gia { background: linear-gradient(135deg, #1f3864, #2f5597 60%, #5b9bd5); border: 0; min-height: 210px; }
+.the-doc-gia h4 { color: #fff; }
+
+/* Bảng, thẻ, biểu mẫu */
+.card { border-color: #e3e8f0; }
+.card-header { background: #fff; }
+.table > :not(caption) > * > * { vertical-align: middle; }
+.text-justify { text-align: justify; }
+
+/* Biểu đồ SVG */
+.bieu-do svg { display: block; margin: 0 auto; }
+.cham-mau { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; vertical-align: -1px; }
+
+/* Khu vực quản trị */
+.admin .sidebar { min-height: calc(100vh - 56px); }
+.admin .sidebar .list-group-item { border-left: 0; border-right: 0; }
+.admin .sidebar .list-group-item.active { background: var(--mau-chinh); border-color: var(--mau-chinh); color: #fff; }
+.admin .sidebar .list-group-item i { width: 1.4em; display: inline-block; text-align: center; }
+
+/* Ô số liệu ở Dashboard */
+.the-so-lieu { border: 0; border-left: 4px solid var(--mau, var(--mau-chinh)); }
+.the-so-lieu:hover { box-shadow: 0 .4rem .8rem rgba(0,0,0,.1) !important; }
+
+@media (max-width: 576px) {
+    .navbar .form-control { min-width: 0; }
+    .anh-bia { height: 180px; }
+}

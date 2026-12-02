@@ -1,0 +1,86 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Tổng quan";
+}
+<h3 class="mb-4"><i class="fa-solid fa-gauge-high"></i> Tổng quan</h3>
+<div class="row g-3 mb-4">
+    @{
+        var the = new[]
+        {
+            (Ten: "Đầu sách", GiaTri: Model.SoDauSach, Icon: "fa-book", Mau: "primary", Url: Url.Action("Index", "Sach")),
+            (Ten: "Tổng số bản", GiaTri: Model.TongSoBan, Icon: "fa-layer-group", Mau: "info", Url: Url.Action("Index", "Sach")),
+            (Ten: "Độc giả", GiaTri: Model.SoDocGia, Icon: "fa-users", Mau: "success", Url: Url.Action("Index", "DocGia")),
+            (Ten: "Phiếu đang mượn", GiaTri: Model.SoPhieuDangMuon, Icon: "fa-file-lines", Mau: "secondary", Url: Url.Action("Index", "PhieuMuon", new { trangThai = TrangThaiPhieu.DangMuon })),
+            (Ten: "Phiếu quá hạn", GiaTri: Model.SoPhieuQuaHan, Icon: "fa-circle-exclamation", Mau: "danger", Url: Url.Action("Index", "PhieuMuon", new { trangThai = TrangThaiPhieu.QuaHan })),
+            (Ten: "Yêu cầu chờ duyệt", GiaTri: Model.SoYeuCauChoDuyet, Icon: "fa-inbox", Mau: "warning", Url: Url.Action("Index", "YeuCauMuon")),
+        };
+    }
+    @foreach (var t in the)
+    {
+        <div class="col-6 col-md-4 col-xl-2">
+            <a href="@t.Url" class="text-decoration-none">
+                <div class="card shadow-sm the-so-lieu h-100" style="--mau: var(--bs-@t.Mau)">
+                    <div class="card-body">
+                        <div class="text-muted small">@t.Ten</div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fs-3 fw-bold text-dark">@t.GiaTri.ToString("N0")</span>
+                            <i class="fa-solid @t.Icon fs-2 text-@t.Mau"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">Lượt mượn 12 tháng gần nhất</div>
+            <div class="card-body"><div id="bieuDoThang" class="bieu-do"></div></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">Tỷ lệ mượn theo thể loại</div>
+            <div class="card-body"><div id="bieuDoTheLoai" class="bieu-do"></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between">
+        <span class="fw-bold">Phiếu mượn gần đây</span>
+        <a asp-controller="PhieuMuon" asp-action="Create" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus"></i> Lập phiếu mượn</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light"><tr><th>Mã phiếu</th><th>Độc giả</th><th>Ngày mượn</th><th>Hạn trả</th><th>Số sách</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model.PhieuGanDay)
+                {
+                    <tr>
+                        <td><a asp-controller="PhieuMuon" asp-action="ChiTiet" asp-route-id="@p.MaPhieuMuon">#@p.MaPhieuMuon</a></td>
+                        <td>@p.DocGia?.HoTen</td>
+                        <td>@p.NgayMuon.ToString("dd/MM/yyyy")</td>
+                        <td>@p.HanTra.ToString("dd/MM/yyyy")</td>
+                        <td>@p.TongSoLuong</td>
+                        <td><span class="badge @TrangThaiPhieu.MauBadge(p.TrangThai)">@TrangThaiPhieu.HienThi(p.TrangThai)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/bieudo.js" asp-append-version="true"></script>
+    <script>
+        BieuDo.cot('bieuDoThang',
+            @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.NhanThang)),
+            @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.LuotMuonThang)));
+        BieuDo.tron('bieuDoTheLoai',
+            @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.NhanTheLoai)),
+            @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.LuotMuonTheLoai)), true);
+    </script>
+}

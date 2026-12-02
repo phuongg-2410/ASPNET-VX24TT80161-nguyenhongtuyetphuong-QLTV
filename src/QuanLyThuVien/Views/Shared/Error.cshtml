@@ -1,0 +1,13 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Lỗi";
+}
+<div class="text-center py-5">
+    <h1 class="text-danger"><i class="fa-solid fa-bug"></i> Đã xảy ra lỗi</h1>
+    <p>Hệ thống gặp sự cố khi xử lý yêu cầu của bạn. Vui lòng thử lại sau.</p>
+    @if (Model?.ShowRequestId == true)
+    {
+        <p class="small text-muted">Mã yêu cầu: <code>@Model.RequestId</code></p>
+    }
+    <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Về trang chủ</a>
+</div>

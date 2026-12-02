@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – Thư viện</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/solid.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-thuvien shadow-sm">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fa-solid fa-book-open"></i> Thư viện
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuChinh">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menuChinh">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Sach" asp-action="Index">Tra cứu sách</a></li>
+                        @if (User.IsInRole(VaiTro.DocGia))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="MuonSach" asp-action="DangMuon">Sách đang mượn</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="MuonSach" asp-action="YeuCauCuaToi">Yêu cầu của tôi</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="MuonSach" asp-action="LichSu">Lịch sử</a></li>
+                        }
+                        @if (User.IsInRole(VaiTro.Admin))
+                        {
+                            <li class="nav-item"><a class="nav-link text-warning" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="fa-solid fa-gauge-high"></i> Trang quản trị</a></li>
+                        }
+                    </ul>
+                    <form class="d-flex me-lg-3 my-2 my-lg-0" asp-area="" asp-controller="Sach" asp-action="Index" method="get">
+                        <input class="form-control form-control-sm me-1" type="search" name="tuKhoa" placeholder="Tên sách, tác giả..." />
+                        <button class="btn btn-sm btn-light" type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </form>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container my-4 flex-grow-1">
+        <partial name="_ThongBao" />
+        @RenderBody()
+    </main>
+
+    <footer class="bg-dark text-light py-3 mt-auto">
+        <div class="container d-flex flex-column flex-md-row justify-content-between small">
+            <span>&copy; @DateTime.Now.Year – Hệ thống Quản lý thư viện</span>
+            <span>Đồ án Chuyên đề ASP.NET – Khoa Công nghệ Thông tin, Đại học Trà Vinh</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

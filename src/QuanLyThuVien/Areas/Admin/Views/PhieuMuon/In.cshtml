@@ -1,0 +1,41 @@
+@model PhieuMuon
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Phiếu mượn #@Model.MaPhieuMuon</title>
+    <style>
+        body { font-family: "Times New Roman", serif; font-size: 14pt; margin: 30px; }
+        h2 { text-align: center; margin-bottom: 4px; }
+        .center { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #000; padding: 6px; }
+        .ky { display: flex; justify-content: space-around; margin-top: 40px; text-align: center; }
+        @@media print { .no-print { display: none; } }
+    </style>
+</head>
+<body onload="window.print()">
+    <div class="center"><strong>THƯ VIỆN</strong></div>
+    <h2>PHIẾU MƯỢN SÁCH</h2>
+    <div class="center">Số: @Model.MaPhieuMuon</div>
+    <p>Họ tên độc giả: <strong>@Model.DocGia?.HoTen</strong> &nbsp;&nbsp; Mã thẻ: @Model.DocGia?.MaThe</p>
+    <p>Ngày mượn: @Model.NgayMuon.ToString("dd/MM/yyyy") &nbsp;&nbsp; Hạn trả: <strong>@Model.HanTra.ToString("dd/MM/yyyy")</strong></p>
+    <table>
+        <tr><th>STT</th><th>Tên sách</th><th>Số lượng</th></tr>
+        @{ int i = 1; }
+        @foreach (var c in Model.ChiTiets)
+        {
+            <tr><td class="center">@(i++)</td><td>@c.Sach?.TenSach</td><td class="center">@c.SoLuong</td></tr>
+        }
+    </table>
+    <p><em>Lưu ý: Trả sách quá hạn bị phạt 5.000 đồng/cuốn/ngày. Làm mất hoặc hư hỏng sách phải bồi thường.</em></p>
+    <div class="ky">
+        <div>Độc giả<br /><em>(Ký, ghi rõ họ tên)</em></div>
+        <div>Thủ thư<br /><em>(Ký, ghi rõ họ tên)</em><br /><br /><br />@Model.NguoiLap?.HoTen</div>
+    </div>
+    <p class="no-print center"><button onclick="window.print()">In phiếu</button></p>
+</body>
+</html>

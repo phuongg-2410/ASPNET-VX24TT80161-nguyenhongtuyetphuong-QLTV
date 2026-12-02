@@ -1,0 +1,29 @@
+## Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+TestResults/
+*.log
+packages/
+*.nupkg
+.idea/
+.vscode/
+
+## Ảnh bìa người dùng tải lên khi chạy thử (giữ lại thư mục)
+src/QuanLyThuVien/wwwroot/images/sach/*
+!src/QuanLyThuVien/wwwroot/images/sach/.gitkeep
+
+## Hệ điều hành
+Thumbs.db
+.DS_Store
+~$*

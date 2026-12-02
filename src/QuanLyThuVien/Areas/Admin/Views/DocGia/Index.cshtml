@@ -1,0 +1,59 @@
+@model PaginatedList<DocGia>
+@{
+    ViewData["Title"] = "Độc giả";
+    string? tt = ViewBag.TrangThai;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0"><i class="fa-solid fa-users"></i> Quản lý độc giả</h3>
+    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Thêm độc giả</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5"><input type="search" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control" placeholder="Họ tên, mã thẻ, điện thoại, email..." /></div>
+    <div class="col-md-3">
+        <select name="trangThai" class="form-select">
+            <option value="" selected="@(string.IsNullOrEmpty(tt))">-- Tất cả --</option>
+            <option value="HoatDong" selected="@(tt == "HoatDong")">Thẻ còn hạn</option>
+            <option value="HetHan" selected="@(tt == "HetHan")">Thẻ hết hạn</option>
+            <option value="BiKhoa" selected="@(tt == "BiKhoa")">Bị khóa</option>
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary"><i class="fa-solid fa-magnifying-glass"></i> Lọc</button></div>
+</form>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light"><tr><th>Mã thẻ</th><th>Họ tên</th><th>Email</th><th>Điện thoại</th><th>Hết hạn</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td class="font-monospace">@d.MaThe</td>
+                        <td class="fw-semibold">@d.HoTen</td>
+                        <td>@d.User?.Email</td>
+                        <td>@d.SoDienThoai</td>
+                        <td>@d.NgayHetHan.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @if (d.TrangThai == TrangThaiDocGia.BiKhoa)
+                            {
+                                <span class="badge bg-danger">Bị khóa</span>
+                            }
+                            else if (d.NgayHetHan < DateTime.Today)
+                            {
+                                <span class="badge bg-warning text-dark">Hết hạn</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Hoạt động</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="ChiTiet" asp-route-id="@d.MaDocGia" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                            <a asp-controller="PhieuMuon" asp-action="Create" asp-route-maDocGia="@d.MaDocGia" class="btn btn-sm btn-outline-success" title="Lập phiếu mượn"><i class="fa-solid fa-file-circle-plus"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_PhanTrang" model="Model" />

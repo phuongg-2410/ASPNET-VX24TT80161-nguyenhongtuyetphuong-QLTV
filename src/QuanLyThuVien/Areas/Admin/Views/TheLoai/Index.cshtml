@@ -1,0 +1,38 @@
+@model List<TheLoai>
+@{
+    ViewData["Title"] = "Thể loại";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0"><i class="fa-solid fa-tags"></i> Thể loại sách</h3>
+    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm thể loại</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input type="search" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control" placeholder="Tìm thể loại..." /></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary"><i class="fa-solid fa-magnifying-glass"></i></button></div>
+</form>
+<div class="card shadow-sm">
+    <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light"><tr><th style="width:80px">Mã</th><th>Tên thể loại</th><th>Mô tả</th><th class="text-center">Số đầu sách</th><th style="width:160px"></th></tr></thead>
+        <tbody>
+            @foreach (var t in Model)
+            {
+                <tr>
+                    <td>@t.MaTheLoai</td>
+                    <td class="fw-semibold">@t.TenTheLoai</td>
+                    <td class="text-muted">@t.MoTa</td>
+                    <td class="text-center">@t.Sachs.Count</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@t.MaTheLoai" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i> Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@t.MaTheLoai" method="post" class="d-inline" data-confirm="Xóa thể loại &quot;@t.TenTheLoai&quot;?">
+                            <button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="5" class="text-center text-muted py-4">Chưa có dữ liệu.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

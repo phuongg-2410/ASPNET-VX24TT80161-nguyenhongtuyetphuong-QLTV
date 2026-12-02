@@ -1,0 +1,61 @@
+@model PaginatedList<Sach>
+@{
+    ViewData["Title"] = "Tra cứu sách";
+    var theLoais = (List<TheLoai>)ViewBag.TheLoais;
+    var nxbs = (List<NhaXuatBan>)ViewBag.NhaXuatBans;
+    int? maTheLoai = ViewBag.MaTheLoai;
+    int? maNXB = ViewBag.MaNXB;
+    string? sapXep = ViewBag.SapXep;
+}
+<h3 class="mb-3"><i class="fa-solid fa-magnifying-glass"></i> Tra cứu sách</h3>
+<form class="card card-body shadow-sm mb-4" method="get">
+    <div class="row g-2">
+        <div class="col-md-4">
+            <input type="search" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control" placeholder="Tên sách, tác giả, ISBN..." />
+        </div>
+        <div class="col-md-3">
+            <select name="maTheLoai" class="form-select">
+                <option value="">-- Tất cả thể loại --</option>
+                @foreach (var tl in theLoais)
+                {
+                    <option value="@tl.MaTheLoai" selected="@(tl.MaTheLoai == maTheLoai)">@tl.TenTheLoai</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="maNXB" class="form-select">
+                <option value="">-- Nhà xuất bản --</option>
+                @foreach (var n in nxbs)
+                {
+                    <option value="@n.MaNXB" selected="@(n.MaNXB == maNXB)">@n.TenNXB</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="sapXep" class="form-select">
+                <option value="" selected="@(string.IsNullOrEmpty(sapXep))">Mới nhất</option>
+                <option value="ten" selected="@(sapXep == "ten")">Tên A–Z</option>
+                <option value="nam" selected="@(sapXep == "nam")">Năm xuất bản</option>
+                <option value="con" selected="@(sapXep == "con")">Còn nhiều</option>
+            </select>
+        </div>
+        <div class="col-md-1 d-grid">
+            <button class="btn btn-primary" type="submit"><i class="fa-solid fa-filter"></i></button>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Không tìm thấy sách phù hợp.</div>
+}
+else
+{
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-5 g-3">
+        @foreach (var s in Model)
+        {
+            <div class="col"><partial name="_TheSach" model="s" /></div>
+        }
+    </div>
+    <partial name="_PhanTrang" model="Model" />
+}

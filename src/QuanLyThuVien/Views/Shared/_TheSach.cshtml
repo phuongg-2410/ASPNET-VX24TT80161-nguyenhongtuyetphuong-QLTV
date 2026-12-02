@@ -1,0 +1,22 @@
+@model Sach
+<div class="card h-100 the-sach shadow-sm">
+    <a asp-area="" asp-controller="Sach" asp-action="ChiTiet" asp-route-id="@Model.MaSach">
+        <img src="@(string.IsNullOrEmpty(Model.AnhBia) ? "/images/no-cover.svg" : Model.AnhBia)" class="card-img-top anh-bia" alt="@Model.TenSach" />
+    </a>
+    <div class="card-body d-flex flex-column p-2">
+        <h6 class="card-title mb-1 ten-sach">
+            <a class="text-decoration-none text-dark" asp-area="" asp-controller="Sach" asp-action="ChiTiet" asp-route-id="@Model.MaSach">@Model.TenSach</a>
+        </h6>
+        <small class="text-muted mb-2">@Model.TenTacGias</small>
+        <div class="mt-auto">
+            @if (Model.SoLuongCon > 0)
+            {
+                <span class="badge bg-success">Còn @Model.SoLuongCon cuốn</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary">Đã hết</span>
+            }
+        </div>
+    </div>
+</div>

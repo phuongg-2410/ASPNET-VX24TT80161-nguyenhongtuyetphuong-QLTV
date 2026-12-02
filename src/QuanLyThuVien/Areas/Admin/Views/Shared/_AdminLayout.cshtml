@@ -1,0 +1,70 @@
+@{
+    string controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Active(string c) => controller == c ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – Quản trị thư viện</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/fontawesome.min.css" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/solid.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin">
+    <nav class="navbar navbar-dark bg-dark sticky-top shadow">
+        <div class="container-fluid">
+            <button class="btn btn-outline-light d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a class="navbar-brand fw-bold" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <i class="fa-solid fa-book-open text-warning"></i> Quản trị thư viện
+            </a>
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                <a class="btn btn-sm btn-outline-light" asp-area="" asp-controller="Home" asp-action="Index" target="_blank"><i class="fa-solid fa-globe"></i> Trang người dùng</a>
+                <partial name="_LoginPartial" />
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-2 p-0">
+                <div class="offcanvas-lg offcanvas-start bg-white border-end sidebar" tabindex="-1" id="sidebar">
+                    <div class="offcanvas-header">
+                        <h5 class="offcanvas-title">Menu</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar"></button>
+                    </div>
+                    <div class="offcanvas-body p-0">
+                        <div class="list-group list-group-flush w-100">
+                            <a class="list-group-item list-group-item-action @Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="fa-solid fa-gauge-high"></i> Tổng quan</a>
+                            <div class="list-group-item small text-uppercase text-muted fw-bold bg-light">Kho sách</div>
+                            <a class="list-group-item list-group-item-action @Active("Sach")" asp-area="Admin" asp-controller="Sach" asp-action="Index"><i class="fa-solid fa-book"></i> Sách</a>
+                            <a class="list-group-item list-group-item-action @Active("TheLoai")" asp-area="Admin" asp-controller="TheLoai" asp-action="Index"><i class="fa-solid fa-tags"></i> Thể loại</a>
+                            <a class="list-group-item list-group-item-action @Active("TacGia")" asp-area="Admin" asp-controller="TacGia" asp-action="Index"><i class="fa-solid fa-user-pen"></i> Tác giả</a>
+                            <a class="list-group-item list-group-item-action @Active("NhaXuatBan")" asp-area="Admin" asp-controller="NhaXuatBan" asp-action="Index"><i class="fa-solid fa-building"></i> Nhà xuất bản</a>
+                            <div class="list-group-item small text-uppercase text-muted fw-bold bg-light">Lưu thông</div>
+                            <a class="list-group-item list-group-item-action @Active("DocGia")" asp-area="Admin" asp-controller="DocGia" asp-action="Index"><i class="fa-solid fa-users"></i> Độc giả</a>
+                            <a class="list-group-item list-group-item-action @Active("YeuCauMuon")" asp-area="Admin" asp-controller="YeuCauMuon" asp-action="Index"><i class="fa-solid fa-inbox"></i> Yêu cầu mượn</a>
+                            <a class="list-group-item list-group-item-action @Active("PhieuMuon")" asp-area="Admin" asp-controller="PhieuMuon" asp-action="Index"><i class="fa-solid fa-file-lines"></i> Phiếu mượn – trả</a>
+                            <div class="list-group-item small text-uppercase text-muted fw-bold bg-light">Báo cáo</div>
+                            <a class="list-group-item list-group-item-action @Active("ThongKe")" asp-area="Admin" asp-controller="ThongKe" asp-action="Index"><i class="fa-solid fa-chart-column"></i> Thống kê</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <main class="col-lg-10 px-md-4 py-4">
+                <partial name="_ThongBao" />
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

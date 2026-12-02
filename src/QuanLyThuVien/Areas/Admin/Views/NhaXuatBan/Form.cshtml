@@ -1,0 +1,40 @@
+@model NhaXuatBan
+@{
+    bool laThem = Model.MaNXB == 0;
+    ViewData["Title"] = laThem ? "Thêm nhà xuất bản" : "Sửa nhà xuất bản";
+}
+<h3 class="mb-3">@ViewData["Title"]</h3>
+<div class="card shadow-sm col-lg-8">
+    <div class="card-body">
+        <form asp-action="@(laThem ? "Create" : "Edit")" asp-route-id="@Model.MaNXB" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+            <input type="hidden" asp-for="MaNXB" />
+            <div class="mb-3">
+                <label asp-for="TenNXB" class="form-label"></label>
+                <input asp-for="TenNXB" class="form-control" />
+                <span asp-validation-for="TenNXB" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="DiaChi" class="form-label"></label>
+                <input asp-for="DiaChi" class="form-control" />
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="SoDienThoai" class="form-label"></label>
+                    <input asp-for="SoDienThoai" class="form-control" />
+                    <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

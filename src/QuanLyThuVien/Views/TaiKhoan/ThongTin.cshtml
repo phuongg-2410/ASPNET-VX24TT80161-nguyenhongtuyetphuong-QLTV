@@ -1,0 +1,78 @@
+@model ThongTinCaNhanViewModel
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+}
+<div class="row g-4">
+    @if (!string.IsNullOrEmpty(Model.MaThe))
+    {
+        <div class="col-lg-4">
+            <div class="card the-doc-gia text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold"><i class="fa-solid fa-book-open"></i> THẺ THƯ VIỆN</span>
+                        @if (Model.TrangThai == TrangThaiDocGia.HoatDong && Model.NgayHetHan >= DateTime.Today)
+                        {
+                            <span class="badge bg-success">Còn hạn</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">@(Model.TrangThai == TrangThaiDocGia.BiKhoa ? "Bị khóa" : "Hết hạn")</span>
+                        }
+                    </div>
+                    <h4 class="mt-4 mb-0">@Model.HoTen</h4>
+                    <div class="fs-5 font-monospace">@Model.MaThe</div>
+                    <div class="small mt-3">Ngày cấp: @Model.NgayCapThe.ToString("dd/MM/yyyy")</div>
+                    <div class="small">Hết hạn: @Model.NgayHetHan.ToString("dd/MM/yyyy")</div>
+                </div>
+            </div>
+        </div>
+    }
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Thông tin cá nhân</div>
+            <div class="card-body">
+                <form asp-action="ThongTin" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" value="@Model.Email" disabled />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="HoTen" class="form-label"></label>
+                            <input asp-for="HoTen" class="form-control" />
+                            <span asp-validation-for="HoTen" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SoDienThoai" class="form-label"></label>
+                            <input asp-for="SoDienThoai" class="form-control" />
+                            <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="NgaySinh" class="form-label"></label>
+                            <input asp-for="NgaySinh" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="GioiTinh" class="form-label"></label>
+                            <select asp-for="GioiTinh" class="form-select">
+                                <option value="">-- Chọn --</option>
+                                <option>Nam</option>
+                                <option>Nữ</option>
+                                <option>Khác</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="DiaChi" class="form-label"></label>
+                        <input asp-for="DiaChi" class="form-control" />
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi</button>
+                    <a asp-action="DoiMatKhau" class="btn btn-outline-secondary">Đổi mật khẩu</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,46 @@
+@model List<YeuCauMuon>
+@{
+    ViewData["Title"] = "Yêu cầu mượn của tôi";
+}
+<h3 class="mb-3"><i class="fa-solid fa-hourglass-half"></i> Yêu cầu mượn của tôi</h3>
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Bạn chưa gửi yêu cầu mượn nào. <a asp-controller="Sach" asp-action="Index">Tra cứu sách</a></div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-light">
+                <tr><th>#</th><th>Sách</th><th>Ngày gửi</th><th>Ngày hẹn lấy</th><th>Trạng thái</th><th></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var y in Model)
+                {
+                    <tr>
+                        <td>@y.MaYeuCau</td>
+                        <td><a asp-controller="Sach" asp-action="ChiTiet" asp-route-id="@y.MaSach">@y.Sach?.TenSach</a></td>
+                        <td>@y.NgayYeuCau.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@y.NgayHenLay.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <span class="badge @TrangThaiYeuCau.MauBadge(y.TrangThai)">@TrangThaiYeuCau.HienThi(y.TrangThai)</span>
+                            @if (!string.IsNullOrEmpty(y.LyDoTuChoi))
+                            {
+                                <div class="small text-danger">Lý do: @y.LyDoTuChoi</div>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (y.TrangThai == TrangThaiYeuCau.ChoDuyet)
+                            {
+                                <form asp-action="HuyYeuCau" asp-route-id="@y.MaYeuCau" method="post" class="d-inline" data-confirm="Hủy yêu cầu mượn này?">
+                                    <button class="btn btn-sm btn-outline-danger">Hủy</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-muted">Yêu cầu sẽ tự động hủy nếu quá 3 ngày kể từ ngày hẹn mà bạn chưa đến nhận sách.</p>
+}

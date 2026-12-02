@@ -1,0 +1,54 @@
+@model PaginatedList<Sach>
+@{
+    ViewData["Title"] = "Quản lý sách";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0"><i class="fa-solid fa-book"></i> Quản lý sách</h3>
+    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm sách</a>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5"><input type="search" name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control" placeholder="Tên sách, tác giả, ISBN..." /></div>
+    <div class="col-md-3">
+        <select name="maTheLoai" class="form-select" asp-items="ViewBag.TheLoais">
+            <option value="">-- Tất cả thể loại --</option>
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary"><i class="fa-solid fa-magnifying-glass"></i> Lọc</button></div>
+</form>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr><th>Mã</th><th>Ảnh</th><th>Tên sách</th><th>Tác giả</th><th>Thể loại</th><th>NXB</th><th>Năm</th><th class="text-center">Còn / Tổng</th><th style="width:150px"></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td>@s.MaSach</td>
+                        <td><img src="@(string.IsNullOrEmpty(s.AnhBia) ? "/images/no-cover.svg" : s.AnhBia)" class="anh-nho rounded" alt="" /></td>
+                        <td class="fw-semibold">@s.TenSach</td>
+                        <td>@s.TenTacGias</td>
+                        <td>@s.TheLoai?.TenTheLoai</td>
+                        <td>@s.NhaXuatBan?.TenNXB</td>
+                        <td>@s.NamXuatBan</td>
+                        <td class="text-center">
+                            <span class="badge @(s.SoLuongCon > 0 ? "bg-success" : "bg-secondary")">@s.SoLuongCon / @s.SoLuong</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@s.MaSach" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-pen"></i> Sửa</a>
+                            <form asp-action="Delete" asp-route-id="@s.MaSach" method="post" class="d-inline" data-confirm="Xóa sách &quot;@s.TenSach&quot;?">
+                                <button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-4">Không có sách phù hợp.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_PhanTrang" model="Model" />

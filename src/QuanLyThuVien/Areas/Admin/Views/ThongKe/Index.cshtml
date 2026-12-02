@@ -1,0 +1,86 @@
+@model ThongKeViewModel
+@{
+    ViewData["Title"] = "Thống kê";
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h3 class="mb-0"><i class="fa-solid fa-chart-column"></i> Thống kê – báo cáo</h3>
+    <form method="get" class="d-flex gap-2 align-items-center">
+        <label class="small">Từ</label>
+        <input type="date" name="tuNgay" value="@Model.TuNgay.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        <label class="small">đến</label>
+        <input type="date" name="denNgay" value="@Model.DenNgay.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        <button class="btn btn-sm btn-primary">Xem</button>
+        <a class="btn btn-sm btn-success text-nowrap" asp-action="XuatCsv" asp-route-tuNgay="@Model.TuNgay.ToString("yyyy-MM-dd")" asp-route-denNgay="@Model.DenNgay.ToString("yyyy-MM-dd")"><i class="fa-solid fa-file-excel"></i> Xuất Excel (CSV)</a>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Số phiếu mượn</div><div class="fs-3 fw-bold">@Model.SoPhieu</div></div></div></div>
+    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Số lượt mượn (cuốn)</div><div class="fs-3 fw-bold">@Model.SoLuotMuon</div></div></div></div>
+    <div class="col-md-4"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Tiền phạt đã ghi nhận</div><div class="fs-3 fw-bold">@Model.TongTienPhat.ToString("N0") đ</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">Top 10 sách được mượn nhiều</div>
+            <table class="table table-sm mb-0">
+                <thead class="table-light"><tr><th>#</th><th>Tên sách</th><th>Thể loại</th><th class="text-end">Lượt mượn</th></tr></thead>
+                <tbody>
+                    @{ int i = 1; }
+                    @foreach (var s in Model.TopSach)
+                    {
+                        <tr><td>@(i++)</td><td>@s.TenSach</td><td>@s.TheLoai</td><td class="text-end">@s.LuotMuon</td></tr>
+                    }
+                    @if (!Model.TopSach.Any())
+                    {
+                        <tr><td colspan="4" class="text-center text-muted py-3">Không có dữ liệu trong khoảng thời gian này.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">Lượt mượn theo thể loại</div>
+            <div class="card-body"><div id="bieuDoTheLoai" class="bieu-do"></div></div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header fw-bold text-danger"><i class="fa-solid fa-circle-exclamation"></i> Danh sách sách quá hạn chưa trả (@Model.QuaHan.Count)</div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0 align-middle">
+            <thead class="table-light"><tr><th>Phiếu</th><th>Độc giả</th><th>Điện thoại</th><th>Sách</th><th>SL</th><th>Hạn trả</th><th>Trễ</th><th class="text-end">Phạt dự kiến</th></tr></thead>
+            <tbody>
+                @foreach (var q in Model.QuaHan)
+                {
+                    <tr>
+                        <td><a asp-controller="PhieuMuon" asp-action="ChiTiet" asp-route-id="@q.MaPhieuMuon">#@q.MaPhieuMuon</a></td>
+                        <td>@q.HoTen <span class="small text-muted font-monospace">@q.MaThe</span></td>
+                        <td>@q.SoDienThoai</td>
+                        <td>@q.TenSach</td>
+                        <td>@q.SoLuong</td>
+                        <td>@q.HanTra.ToString("dd/MM/yyyy")</td>
+                        <td class="text-danger">@q.SoNgayTre ngày</td>
+                        <td class="text-end">@q.TienPhatDuKien.ToString("N0") đ</td>
+                    </tr>
+                }
+                @if (!Model.QuaHan.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-3">Không có sách quá hạn.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/bieudo.js" asp-append-version="true"></script>
+    <script>
+        BieuDo.tron('bieuDoTheLoai',
+            @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TheoTheLoai.Select(x => x.Key))),
+            @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TheoTheLoai.Select(x => x.Value))), false);
+    </script>
+}

@@ -1,0 +1,29 @@
+@model TheLoai
+@{
+    bool laThem = Model.MaTheLoai == 0;
+    ViewData["Title"] = laThem ? "Thêm thể loại" : "Sửa thể loại";
+}
+<h3 class="mb-3">@ViewData["Title"]</h3>
+<div class="card shadow-sm col-lg-7">
+    <div class="card-body">
+        <form asp-action="@(laThem ? "Create" : "Edit")" asp-route-id="@Model.MaTheLoai" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+            <input type="hidden" asp-for="MaTheLoai" />
+            <div class="mb-3">
+                <label asp-for="TenTheLoai" class="form-label"></label>
+                <input asp-for="TenTheLoai" class="form-control" />
+                <span asp-validation-for="TenTheLoai" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="MoTa" class="form-label"></label>
+                <textarea asp-for="MoTa" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="MoTa" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

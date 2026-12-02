@@ -1,0 +1,44 @@
+@model List<PhieuMuon>
+@{
+    ViewData["Title"] = "Lịch sử mượn trả";
+}
+<h3 class="mb-3"><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử mượn trả</h3>
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Bạn chưa có lịch sử mượn sách.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle bg-white shadow-sm">
+            <thead class="table-light">
+                <tr><th>Phiếu</th><th>Ngày mượn</th><th>Hạn trả</th><th>Sách</th><th>Ngày trả</th><th class="text-end">Tiền phạt</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    var first = true;
+                    foreach (var c in p.ChiTiets)
+                    {
+                        <tr>
+                            @if (first)
+                            {
+                                <td rowspan="@p.ChiTiets.Count">#@p.MaPhieuMuon</td>
+                                <td rowspan="@p.ChiTiets.Count">@p.NgayMuon.ToString("dd/MM/yyyy")</td>
+                                <td rowspan="@p.ChiTiets.Count">@p.HanTra.ToString("dd/MM/yyyy")</td>
+                            }
+                            <td>@c.Sach?.TenSach × @c.SoLuong</td>
+                            <td>@(c.NgayTra?.ToString("dd/MM/yyyy") ?? "—")</td>
+                            <td class="text-end">@(c.TienPhat > 0 ? c.TienPhat.ToString("N0") + " đ" : "0")</td>
+                            @if (first)
+                            {
+                                <td rowspan="@p.ChiTiets.Count"><span class="badge @TrangThaiPhieu.MauBadge(p.TrangThai)">@TrangThaiPhieu.HienThi(p.TrangThai)</span></td>
+                            }
+                        </tr>
+                        first = false;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}

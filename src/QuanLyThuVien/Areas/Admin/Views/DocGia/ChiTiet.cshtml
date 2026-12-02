@@ -1,0 +1,73 @@
+@model DocGia
+@{
+    ViewData["Title"] = "Độc giả " + Model.HoTen;
+    int dangMuon = Model.PhieuMuons.SelectMany(p => p.ChiTiets).Where(c => c.NgayTra == null).Sum(c => c.SoLuong);
+    decimal tongPhat = Model.PhieuMuons.SelectMany(p => p.ChiTiets).Sum(c => c.TienPhat);
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0"><i class="fa-solid fa-id-card"></i> @Model.HoTen</h3>
+    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr><th>Mã thẻ</th><td class="font-monospace">@Model.MaThe</td></tr>
+                    <tr><th>Email</th><td>@Model.User?.Email</td></tr>
+                    <tr><th>Điện thoại</th><td>@Model.SoDienThoai</td></tr>
+                    <tr><th>Ngày sinh</th><td>@Model.NgaySinh?.ToString("dd/MM/yyyy")</td></tr>
+                    <tr><th>Giới tính</th><td>@Model.GioiTinh</td></tr>
+                    <tr><th>Địa chỉ</th><td>@Model.DiaChi</td></tr>
+                    <tr><th>Ngày cấp</th><td>@Model.NgayCapThe.ToString("dd/MM/yyyy")</td></tr>
+                    <tr><th>Hết hạn</th><td class="@(Model.NgayHetHan < DateTime.Today ? "text-danger fw-bold" : "")">@Model.NgayHetHan.ToString("dd/MM/yyyy")</td></tr>
+                    <tr><th>Trạng thái</th><td>@(Model.TrangThai == TrangThaiDocGia.BiKhoa ? "Bị khóa" : "Hoạt động")</td></tr>
+                    <tr><th>Đang mượn</th><td>@dangMuon cuốn</td></tr>
+                    <tr><th>Tổng tiền phạt</th><td>@tongPhat.ToString("N0") đ</td></tr>
+                </table>
+            </div>
+            <div class="card-footer d-flex flex-wrap gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.MaDocGia" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i> Sửa</a>
+                <form asp-action="GiaHanThe" asp-route-id="@Model.MaDocGia" method="post" data-confirm="Gia hạn thẻ thêm 12 tháng?">
+                    <button class="btn btn-sm btn-success"><i class="fa-solid fa-calendar-plus"></i> Gia hạn thẻ</button>
+                </form>
+                <form asp-action="KhoaMo" asp-route-id="@Model.MaDocGia" method="post" data-confirm="@(Model.TrangThai == TrangThaiDocGia.BiKhoa ? "Mở khóa" : "Khóa") tài khoản này?">
+                    <button class="btn btn-sm @(Model.TrangThai == TrangThaiDocGia.BiKhoa ? "btn-outline-success" : "btn-outline-danger")">
+                        <i class="fa-solid fa-lock"></i> @(Model.TrangThai == TrangThaiDocGia.BiKhoa ? "Mở khóa" : "Khóa")
+                    </button>
+                </form>
+                <form asp-action="DatLaiMatKhau" asp-route-id="@Model.MaDocGia" method="post" data-confirm="Đặt lại mật khẩu cho độc giả này?">
+                    <button class="btn btn-sm btn-outline-warning"><i class="fa-solid fa-key"></i> Đặt lại mật khẩu</button>
+                </form>
+                <a asp-controller="PhieuMuon" asp-action="Create" asp-route-maDocGia="@Model.MaDocGia" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-file-circle-plus"></i> Lập phiếu</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">Lịch sử mượn trả</div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0 align-middle">
+                    <thead class="table-light"><tr><th>Phiếu</th><th>Ngày mượn</th><th>Hạn trả</th><th>Sách</th><th>Phạt</th><th>Trạng thái</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.PhieuMuons.OrderByDescending(p => p.NgayMuon))
+                        {
+                            <tr>
+                                <td><a asp-controller="PhieuMuon" asp-action="ChiTiet" asp-route-id="@p.MaPhieuMuon">#@p.MaPhieuMuon</a></td>
+                                <td>@p.NgayMuon.ToString("dd/MM/yyyy")</td>
+                                <td>@p.HanTra.ToString("dd/MM/yyyy")</td>
+                                <td>@(string.Join(", ", p.ChiTiets.Select(c => c.Sach?.TenSach)))</td>
+                                <td>@p.TongTienPhat.ToString("N0")</td>
+                                <td><span class="badge @TrangThaiPhieu.MauBadge(p.TrangThai)">@TrangThaiPhieu.HienThi(p.TrangThai)</span></td>
+                            </tr>
+                        }
+                        @if (!Model.PhieuMuons.Any())
+                        {
+                            <tr><td colspan="6" class="text-center text-muted py-3">Chưa có phiếu mượn.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

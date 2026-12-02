@@ -1,0 +1,53 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+<section class="hero rounded-3 p-4 p-md-5 mb-4 text-white">
+    <h1 class="fw-bold">Chào mừng đến với Thư viện</h1>
+    <p class="lead mb-4">Tra cứu sách, đăng ký mượn trực tuyến và theo dõi lịch sử mượn trả mọi lúc, mọi nơi.</p>
+    <form class="row g-2" asp-controller="Sach" asp-action="Index" method="get">
+        <div class="col-md-8">
+            <input type="search" name="tuKhoa" class="form-control form-control-lg" placeholder="Nhập tên sách hoặc tên tác giả..." />
+        </div>
+        <div class="col-md-4 d-grid">
+            <button class="btn btn-warning btn-lg" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Tìm kiếm</button>
+        </div>
+    </form>
+</section>
+
+<div class="row">
+    <aside class="col-lg-3 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold"><i class="fa-solid fa-tags"></i> Thể loại</div>
+            <div class="list-group list-group-flush">
+                @foreach (var tl in Model.TheLoais)
+                {
+                    <a class="list-group-item list-group-item-action" asp-controller="Sach" asp-action="Index" asp-route-maTheLoai="@tl.MaTheLoai">@tl.TenTheLoai</a>
+                }
+            </div>
+        </div>
+    </aside>
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="mb-0"><i class="fa-solid fa-star text-warning"></i> Sách mới cập nhật</h4>
+            <a asp-controller="Sach" asp-action="Index">Xem tất cả &raquo;</a>
+        </div>
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-xl-4 g-3 mb-4">
+            @foreach (var s in Model.SachMoi)
+            {
+                <div class="col"><partial name="_TheSach" model="s" /></div>
+            }
+        </div>
+
+        @if (Model.SachMuonNhieu.Any())
+        {
+            <h4 class="mb-2"><i class="fa-solid fa-fire text-danger"></i> Sách được mượn nhiều</h4>
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-xl-4 g-3">
+                @foreach (var s in Model.SachMuonNhieu)
+                {
+                    <div class="col"><partial name="_TheSach" model="s" /></div>
+                }
+            </div>
+        }
+    </div>
+</div>
